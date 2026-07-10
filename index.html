@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potato Empire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-900 text-white min-h-screen p-4 flex flex-col items-center">
+
+    <div class="w-full max-w-sm text-center mb-6">
+        <h1 class="text-2xl font-bold text-yellow-500">POTATO EMPIRE</h1>
+        <div class="mt-4 p-4 bg-stone-800 rounded border border-stone-700">
+            <div class="text-lg">Points: <span id="points">0</span></div>
+            <div class="text-md text-yellow-400">Total Harvested: <span id="potatoes">0</span></div>
+        </div>
+    </div>
+
+    <button id="potato" class="w-32 h-32 bg-amber-800 rounded-full text-5xl mb-6 active:scale-95 transition-transform">🥔</button>
+
+    <!-- Hardcoded Shop -->
+    <div class="w-full max-w-sm space-y-2">
+        <div class="bg-stone-800 p-3 rounded flex justify-between items-center border border-stone-700">
+            <span id="trowel-label">Sharper Trowel (0)</span>
+            <button onclick="buy('trowel')" id="trowel-btn" class="bg-yellow-600 px-3 py-1 rounded text-xs">Cost: 10</button>
+        </div>
+        <div class="bg-stone-800 p-3 rounded flex justify-between items-center border border-stone-700">
+            <span id="slave-label">Potato Slave (0)</span>
+            <button onclick="buy('slave')" id="slave-btn" class="bg-yellow-600 px-3 py-1 rounded text-xs">Cost: 50</button>
+        </div>
+        <div class="bg-stone-800 p-3 rounded flex justify-between items-center border border-stone-700">
+            <span id="mud-label">Fresh Mud (0)</span>
+            <button onclick="buy('mud')" id="mud-btn" class="bg-yellow-600 px-3 py-1 rounded text-xs">Cost: 200</button>
+        </div>
+        <button onclick="hardReset()" class="w-full mt-4 text-xs text-red-500 underline">Hard Reset (Fix Undefined)</button>
+    </div>
+
+    <script>
+        let game = { points: 0, potatoes: 0, trowel: 0, slave: 0, mud: 0, t_cost: 10, s_cost: 50, m_cost: 200 };
+        
+        // Try to load
+        let saved = JSON.parse(localStorage.getItem('potatoSave'));
+        if (saved && saved.t_cost) game = saved;
+
+        function buy(item) {
+            if (item === 'trowel' && game.points >= game.t_cost) {
+                game.points -= game.t_cost; game.trowel++; game.t_cost = Math.floor(game.t_cost * 1.5);
+            } else if (item === 'slave' && game.points >= game.s_cost) {
+                game.points -= game.s_cost; game.slave++; game.s_cost = Math.floor(game.s_cost * 1.5);
+            } else if (item === 'mud' && game.points >= game.m_cost) {
+                game.points -= game.m_cost; game.mud++; game.m_cost = Math.floor(game.m_cost * 1.5);
+            }
+            update();
+        }
+
+        function update() {
+            document.getElementById('points').innerText = Math.floor(game.points);
+            document.getElementById('potatoes').innerText = Math.floor(game.potatoes);
+            document.getElementById('trowel-label').innerText = "Sharper Trowel (" + game.trowel + ")";
+            document.getElementById('trowel-btn').innerText = "Cost: " + game.t_cost;
+            document.getElementById('slave-label').innerText = "Potato Slave (" + game.slave + ")";
+            document.getElementById('slave-btn').innerText = "Cost: " + game.s_cost;
+            document.getElementById('mud-label').innerText = "Fresh Mud (" + game.mud + ")";
+            document.getElementById('mud-btn').innerText = "Cost: " + game.m_cost;
+            localStorage.setItem('potatoSave', JSON.stringify(game));
+        }
+
+        function hardReset() { localStorage.clear(); location.reload(); }
+
+        setInterval(() => {
+            let pps = (game.trowel * 1) + (game.slave * 5) + (game.mud * 15);
+            game.points += (pps / 5);
+            game.potatoes = Math.floor(game.points / 100);
+            update();
+        }, 200);
+
+        document.getElementById('potato').onclick = () => { game.points += 1; update(); };
+        update();
+    </script>
+</body>
+</html>
